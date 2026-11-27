@@ -1226,34 +1226,38 @@ body:has(.hero) #main {
   object-fit: contain;
 }
 .gallery-expand-btn {
-  position: absolute;
-  bottom: 16px;
-  right: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(18, 18, 18, 0.78);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 8px 14px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  z-index: 5;
-  transition: all 0.2s ease;
-  font-family: inherit;
+  display: none !important;
 }
-.gallery-expand-btn:hover {
-  background: #111;
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-1px);
-}
-.gallery-expand-btn svg {
-  width: 14px;
-  height: 14px;
+@media (max-width: 768px) {
+  .gallery-expand-btn {
+    display: inline-flex !important;
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    align-items: center;
+    gap: 6px;
+    background: rgba(18, 18, 18, 0.8);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 11px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+  .gallery-expand-btn:hover {
+    background: #111;
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+  .gallery-expand-btn svg {
+    width: 13px;
+    height: 13px;
+  }
 }
 .gallery-lightbox {
   position: fixed;
