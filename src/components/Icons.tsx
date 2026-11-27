@@ -2,7 +2,9 @@ import type { SVGProps } from 'react';
 export function Icon({
   name,
   ...props
-}: SVGProps<SVGSVGElement> & { name: 'bag' | 'search' | 'close' | 'menu' | 'arrow' | 'chevron' }) {
+}: SVGProps<SVGSVGElement> & {
+  name: 'bag' | 'search' | 'close' | 'menu' | 'arrow' | 'chevron' | 'expand';
+}) {
   return (
     <svg
       width="20"
@@ -30,6 +32,10 @@ export function Icon({
         <path d="M3 7h18M3 12h18M3 17h18" />
       ) : name === 'arrow' ? (
         <path d="M3 12h17m-7-7 7 7-7 7" />
+      ) : name === 'expand' ? (
+        <>
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+        </>
       ) : (
         <path d="m6 9 6 6 6-6" />
       )}

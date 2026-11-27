@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { money, type Product } from '@/lib/types';
+import { AddToBagButton } from './AddToBagButton';
+
 export function ProductCard({ product: p }: { product: Product }) {
   const price = p.priceRange.minVariantPrice,
     compare = p.compareAtPriceRange.minVariantPrice;
@@ -31,28 +33,31 @@ export function ProductCard({ product: p }: { product: Product }) {
         <div>
           {money(price)} {sale && <del>{money(compare)}</del>}
         </div>
-        <div className="swatches" aria-label={`Colours: ${colours.map((c) => c.name).join(', ')}`}>
-          {colours.slice(0, 7).map((c) => (
-            <span
-              key={c.name}
-              title={c.name}
-              style={{
-                backgroundColor:
-                  {
-                    navy: '#213551',
-                    white: '#f5f3ed',
-                    black: '#171717',
-                    green: '#38573c',
-                    blue: '#3457a1',
-                    red: '#a73339',
-                    grey: '#888',
-                    gray: '#888',
-                  }[c.name.toLowerCase()] || '#d9d2c4',
-              }}
-            />
-          ))}
-          {colours.length > 7 && <small>+{colours.length - 7}</small>}
-        </div>
+        {colours.length > 0 && (
+          <div className="swatches" aria-label={`Colours: ${colours.map((c) => c.name).join(', ')}`}>
+            {colours.slice(0, 7).map((c) => (
+              <span
+                key={c.name}
+                title={c.name}
+                style={{
+                  backgroundColor:
+                    {
+                      navy: '#213551',
+                      white: '#f5f3ed',
+                      black: '#171717',
+                      green: '#38573c',
+                      blue: '#3457a1',
+                      red: '#a73339',
+                      grey: '#888',
+                      gray: '#888',
+                    }[c.name.toLowerCase()] || '#d9d2c4',
+                }}
+              />
+            ))}
+            {colours.length > 7 && <small>+{colours.length - 7}</small>}
+          </div>
+        )}
+        <AddToBagButton product={p} />
       </div>
     </article>
   );
