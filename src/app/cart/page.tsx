@@ -116,14 +116,6 @@ export default function CartPage() {
                   value: totalValue,
                   currency,
                 });
-                fbPixelEvent('Purchase', {
-                  content_ids: contentIds,
-                  content_type: 'product',
-                  contents,
-                  num_items: cart.totalQuantity,
-                  value: totalValue,
-                  currency,
-                });
                 run({ action: 'checkout' });
               }}
             >
