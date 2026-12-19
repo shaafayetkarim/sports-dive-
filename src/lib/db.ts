@@ -73,9 +73,31 @@ async function ensureOrderIndexes(
   orders: Collection<OrderDoc>,
   counters: Collection<CounterDoc>,
 ): Promise<void> {
+  // Replace legacy strict unique orderNumber index with a partial unique index
+  // so CANCELLED orders never block reusing (latestShopifyOrder + 1).
+  try {
+    const existingIndexes = await orders.indexes();
+    const legacyOrderNumIdx = existingIndexes.find(
+      (idx) => idx.name === 'orderNumber_1' && !idx.partialFilterExpression,
+    );
+    if (legacyOrderNumIdx) {
+      await orders.dropIndex('orderNumber_1');
+    }
+  } catch {
+    // Collection may not exist yet on first run
+  }
+
   await Promise.all([
     orders.createIndex({ id: 1 }, { unique: true }),
-    orders.createIndex({ orderNumber: 1 }, { unique: true }),
+    orders.createIndex(
+      { orderNumber: 1 },
+      {
+        unique: true,
+        partialFilterExpression: {
+          status: { $in: ['PENDING', 'NO_ANSWER', 'CONFIRMING', 'CONFIRMED'] },
+        },
+      },
+    ),
     orders.createIndex({ metaEventId: 1 }, { unique: true }),
     orders.createIndex(
       { shopifyOrderId: 1 },
@@ -104,9 +126,12 @@ export async function getNextOrderNumber(): Promise<number> {
   const latestShopifyOrder = await getLatestShopifyOrderNumber();
   if (latestShopifyOrder !== null) {
     let candidate = latestShopifyOrder + 1;
-    // Ensure uniqueness if an earlier pending/test order already claimed that number in MongoDB
+    // Only avoid colliding with active (non-cancelled) orders in MongoDB
     const conflict = await orders.findOne(
-      { orderNumber: { $gte: candidate } },
+      {
+        status: { $in: ['PENDING', 'NO_ANSWER', 'CONFIRMING', 'CONFIRMED'] },
+        orderNumber: { $gte: candidate },
+      },
       { sort: { orderNumber: -1 }, projection: { orderNumber: 1 } },
     );
     if (conflict && typeof conflict.orderNumber === 'number') {

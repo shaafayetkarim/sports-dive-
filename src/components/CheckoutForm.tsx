@@ -118,10 +118,27 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
     SHIPPING_METHODS.find((m) => m.id === shippingMethodId) || SHIPPING_METHODS[0];
   const subtotalMinor = toMinorUnits(Number(cart?.cost.subtotalAmount.amount || 0));
   const appliedDiscountCode = cart?.discountCodes?.find((dc) => dc.applicable)?.code || null;
-  const rawDiscountMinor = (cart?.discountAllocations || []).reduce(
+  const cartDiscountMinor = (cart?.discountAllocations || []).reduce(
     (sum, alloc) => sum + toMinorUnits(Number(alloc.discountedAmount.amount || 0)),
     0,
   );
+  const lineDiscountMinor = (cart?.lines.nodes || []).reduce(
+    (sum, line) =>
+      sum +
+      (line.discountAllocations || []).reduce(
+        (ls, alloc) => ls + toMinorUnits(Number(alloc.discountedAmount.amount || 0)),
+        0,
+      ),
+    0,
+  );
+  const netTotalFromShopifyMinor = cart?.cost.totalAmount
+    ? toMinorUnits(Number(cart.cost.totalAmount.amount || 0))
+    : subtotalMinor;
+  const fallbackDiffMinor = Math.max(0, subtotalMinor - netTotalFromShopifyMinor);
+  const rawDiscountMinor =
+    cartDiscountMinor + lineDiscountMinor > 0
+      ? cartDiscountMinor + lineDiscountMinor
+      : fallbackDiffMinor;
   const discountMinor = Math.min(Math.max(0, rawDiscountMinor), subtotalMinor);
   const discountAmount = fromMinorUnits(discountMinor);
   const shippingMinor = toMinorUnits(selectedShipping.fee);

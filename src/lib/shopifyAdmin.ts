@@ -260,10 +260,10 @@ export async function createShopifyOrder(
     ],
   };
 
-  if (order.discountCode && (order.discountAmount || 0) > 0) {
+  if ((order.discountAmount || 0) > 0) {
     orderInput.discountCode = {
       itemFixedDiscountCode: {
-        code: order.discountCode,
+        code: order.discountCode || 'DISCOUNT',
         amountSet: {
           shopMoney: {
             amount: order.discountAmount!.toFixed(2),
@@ -282,8 +282,8 @@ export async function createShopifyOrder(
     order: orderInput,
     options: {
       inventoryBehaviour: 'DECREMENT_OBEYING_POLICY',
-      sendReceipt: false,
-      sendFulfillmentReceipt: false,
+      sendReceipt: true,
+      sendFulfillmentReceipt: true,
     },
   });
 

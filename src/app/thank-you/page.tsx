@@ -35,10 +35,10 @@ export default async function ThankYouPage({
       )}
       <div className="thankyou-card">
         <p className="eyebrow">ORDER RECEIVED</p>
-        <h1>{orderNumber ? `Thank you! Order #${orderNumber}` : 'Thank you for your order!'}</h1>
+        <h1>Thank you for your order!</h1>
         <p className="thankyou-lead">
           Your order is currently <strong>pending phone confirmation</strong>. One of our team
-          members will call you shortly to verify your delivery details and confirm dispatch.
+          members will call you shortly to verify your delivery details and confirm your order.
         </p>
         <div className="thankyou-steps">
           <div>
@@ -46,8 +46,11 @@ export default async function ThankYouPage({
             <p>Keep your phone nearby — we usually call within business hours.</p>
           </div>
           <div>
-            <strong>2. Dispatch</strong>
-            <p>Once confirmed by phone, your order is packed and handed to our delivery partner.</p>
+            <strong>2. Email &amp; Dispatch</strong>
+            <p>
+              Once confirmed by phone, you’ll receive your official order number by email and
+              your parcel will be dispatched.
+            </p>
           </div>
         </div>
         <div className="thankyou-actions">
@@ -57,9 +60,7 @@ export default async function ThankYouPage({
           <a
             className="text-link"
             href={`https://wa.me/8801763572148?text=${encodeURIComponent(
-              orderNumber
-                ? `Hi SportsDive, I just placed Order #${orderNumber} and have a question.`
-                : 'Hi SportsDive, I have a question about my order.',
+              'Hi SportsDive, I just placed an order and have a question.',
             )}`}
             target="_blank"
             rel="noopener noreferrer"

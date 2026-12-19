@@ -63,6 +63,7 @@ export type Cart = {
         image: Image | null;
       };
       cost: { totalAmount: Money };
+      discountAllocations?: { discountedAmount: Money }[];
     }[];
   };
 };

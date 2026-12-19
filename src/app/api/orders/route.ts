@@ -183,15 +183,31 @@ export async function POST(req: NextRequest) {
 
         if (cartRes) {
           const applicableCode = cartRes.discountCodes?.find((dc) => dc.applicable)?.code || null;
-          const totalDiscountMinor = (cartRes.discountAllocations || []).reduce(
+          const cartDiscountMinor = (cartRes.discountAllocations || []).reduce(
             (sum, alloc) => sum + toMinorUnits(Number(alloc.discountedAmount.amount || 0)),
             0,
           );
+          const lineDiscountMinor = (cartRes.lines?.nodes || []).reduce(
+            (sum, line) =>
+              sum +
+              (line.discountAllocations || []).reduce(
+                (ls, alloc) => ls + toMinorUnits(Number(alloc.discountedAmount.amount || 0)),
+                0,
+              ),
+            0,
+          );
           const subtotalMinor = toMinorUnits(priced.subtotal);
+          const netTotalMinor = cartRes.cost.totalAmount
+            ? toMinorUnits(Number(cartRes.cost.totalAmount.amount || 0))
+            : subtotalMinor;
+          const totalDiscountMinor =
+            cartDiscountMinor + lineDiscountMinor > 0
+              ? cartDiscountMinor + lineDiscountMinor
+              : Math.max(0, subtotalMinor - netTotalMinor);
           const cappedDiscountMinor = Math.min(Math.max(0, totalDiscountMinor), subtotalMinor);
 
           if (cappedDiscountMinor > 0) {
-            discountCode = applicableCode || (requestedCode || null);
+            discountCode = applicableCode || (requestedCode || 'DISCOUNT');
             discountAmount = fromMinorUnits(cappedDiscountMinor);
           }
         }
