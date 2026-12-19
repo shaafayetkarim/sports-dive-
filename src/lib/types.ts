@@ -49,7 +49,9 @@ export type Navigation = { categories: Category[]; about: NavLink[] };
 export type StorePage = { title: string; body: string };
 export type Cart = {
   totalQuantity: number;
-  cost: { subtotalAmount: Money };
+  cost: { subtotalAmount: Money; totalAmount?: Money };
+  discountCodes?: { code: string; applicable: boolean }[];
+  discountAllocations?: { discountedAmount: Money }[];
   lines: {
     nodes: {
       id: string;

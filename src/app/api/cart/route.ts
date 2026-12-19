@@ -75,6 +75,47 @@ export async function POST(req: NextRequest) {
       if (checkout.protocol !== 'https:') throw new Error('Invalid checkout');
       return json({ checkoutUrl: checkout.href });
     }
+    if (b.action === 'discount') {
+      if (!id) return expired();
+      const rawCode = typeof b.code === 'string' ? b.code.trim() : '';
+      if (rawCode.length > 64) {
+        return json({ error: 'Discount code is too long.' }, 400);
+      }
+      const discountCodes = rawCode ? [rawCode] : [];
+      const data = await shopify<{
+        cartDiscountCodesUpdate: {
+          cart: InternalCart | null;
+          userErrors: { message: string }[];
+        };
+      }>(Q.UPDATE_DISCOUNT_CODES, { cartId: id, discountCodes });
+      const result = data.cartDiscountCodesUpdate;
+      if (result.userErrors.length) {
+        return json(
+          { error: result.userErrors.map((e) => e.message).join(' '), cart: publicCart(result.cart) },
+          400,
+        );
+      }
+      if (!result.cart) return expired();
+      if (rawCode) {
+        const matched = result.cart.discountCodes?.find(
+          (dc) => dc.code.toLowerCase() === rawCode.toLowerCase(),
+        );
+        if (!matched || !matched.applicable) {
+          // Clear inapplicable code so cart stays clean
+          const cleaned = await shopify<{
+            cartDiscountCodesUpdate: { cart: InternalCart | null };
+          }>(Q.UPDATE_DISCOUNT_CODES, { cartId: id, discountCodes: [] }).catch(() => null);
+          return json(
+            {
+              error: `Discount code "${rawCode}" is invalid or not applicable to items in your bag.`,
+              cart: publicCart(cleaned?.cartDiscountCodesUpdate.cart ?? result.cart),
+            },
+            400,
+          );
+        }
+      }
+      return json({ cart: publicCart(result.cart) });
+    }
     if (!['add', 'update', 'remove'].includes(String(b.action)))
       return json({ error: 'Invalid bag action.' }, 400);
     if (

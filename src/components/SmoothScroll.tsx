@@ -10,8 +10,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null),
     content = useRef<HTMLDivElement>(null);
   const path = usePathname();
+  const skipSmooth = path?.startsWith('/checkout') || path?.startsWith('/admin');
   useGSAP(
     () => {
+      if (skipSmooth) return;
       const mm = gsap.matchMedia();
       let observer: ResizeObserver | undefined;
       mm.add(

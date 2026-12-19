@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { fbPixelEvent, extractId, getPixelContentIds } from './MetaPixel';
 
 export function PixelViewContent({
@@ -16,7 +16,12 @@ export function PixelViewContent({
   currency: string;
   category?: string;
 }) {
+  const lastProductIdRef = useRef<string | null>(null);
+
   useEffect(() => {
+    if (!productId || lastProductIdRef.current === productId) return;
+    lastProductIdRef.current = productId;
+
     const cleanId = extractId(productId);
     fbPixelEvent('ViewContent', {
       content_name: productName,

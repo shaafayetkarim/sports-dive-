@@ -4,6 +4,7 @@ import { CartProvider } from '@/components/CartProvider';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { SmoothScroll } from '@/components/SmoothScroll';
+import { HideOnMinimalRoute } from '@/components/HideOnMinimalRoute';
 import { StructuredData } from '@/components/StructuredData';
 import { MetaPixel } from '@/components/MetaPixel';
 import { getNavigation, isDemo } from '@/lib/shopify';
@@ -90,18 +91,22 @@ export default async function Layout({ children }: { children: React.ReactNode }
           Skip to content
         </a>
         <CartProvider>
-          <Header navigation={navigation} />
+          <HideOnMinimalRoute>
+            <Header navigation={navigation} />
+          </HideOnMinimalRoute>
           <SmoothScroll>
             <main id="main" tabIndex={-1}>
               {children}
             </main>
-            {isDemo() && (
-              <div className="demo-notice">
-                Demo catalogue · Sample USD prices and illustrations · Connect Shopify for your real
-                products and checkout
-              </div>
-            )}
-            <Footer navigation={navigation} />
+            <HideOnMinimalRoute>
+              {isDemo() && (
+                <div className="demo-notice">
+                  Demo catalogue · Sample USD prices and illustrations · Connect Shopify for your real
+                  products and checkout
+                </div>
+              )}
+              <Footer navigation={navigation} />
+            </HideOnMinimalRoute>
           </SmoothScroll>
         </CartProvider>
       </body>

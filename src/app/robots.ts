@@ -7,12 +7,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/cart', '/checkout'],
+        disallow: ['/api/', '/cart', '/checkout', '/admin/', '/thank-you'],
       },
       {
         userAgent: 'Googlebot',
         allow: '/',
-        disallow: ['/api/', '/cart', '/checkout'],
+        disallow: ['/api/', '/cart', '/checkout', '/admin/', '/thank-you'],
       },
       {
         userAgent: 'Googlebot-Image',

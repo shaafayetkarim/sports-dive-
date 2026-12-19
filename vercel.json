@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync-retries",
+      "schedule": "*/15 * * * *"
+    }
+  ]
+}
