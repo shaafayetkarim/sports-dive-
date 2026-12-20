@@ -197,12 +197,14 @@ export async function createShopifyOrder(
   order: OrderDoc,
 ): Promise<{ shopifyOrderId: string; shopifyOrderName: string }> {
   const e164Phone = formatBdPhoneE164(order.phoneNormalized);
+  const resolvedCity =
+    order.city?.trim() || (order.shippingMethodId === 'outside-dhaka' ? 'Bangladesh' : 'Dhaka');
   const address = {
     firstName: order.firstName,
-    lastName: order.lastName || undefined,
+    ...(order.lastName?.trim() ? { lastName: order.lastName.trim() } : {}),
     address1: order.address,
-    city: order.city,
-    zip: order.postalCode || undefined,
+    city: resolvedCity,
+    ...(order.postalCode?.trim() ? { zip: order.postalCode.trim() } : {}),
     countryCode: order.country || 'BD',
     phone: e164Phone,
   };

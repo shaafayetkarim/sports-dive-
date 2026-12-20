@@ -234,21 +234,28 @@ export async function POST(req: NextRequest) {
 
     const id = crypto.randomUUID();
     const orderNumber = await getNextOrderNumber();
-    const customerName = `${input.firstName} ${input.lastName || ''}`.trim();
+    const rawFullName = (input.fullName || `${input.firstName || ''} ${input.lastName || ''}`).trim();
+    const nameParts = rawFullName.split(/\s+/).filter(Boolean);
+    const firstName = nameParts[0] || rawFullName;
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+    const customerName = rawFullName;
+    const resolvedCity =
+      input.city?.trim() ||
+      (input.shippingMethodId === 'outside-dhaka' ? 'Outside Dhaka' : 'Dhaka');
 
     const doc: OrderDoc = {
       id,
       orderNumber,
       status: 'PENDING',
 
-      firstName: input.firstName,
-      lastName: input.lastName || '',
+      firstName,
+      lastName,
       customerName,
       phoneRaw: input.phone,
       phoneNormalized,
       email: input.email ? input.email.toLowerCase() : null,
       address: input.address,
-      city: input.city,
+      city: resolvedCity,
       postalCode: input.postalCode || null,
       country: ORDER_CONFIG.country,
       note: input.note || null,

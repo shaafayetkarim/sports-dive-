@@ -112,23 +112,34 @@ export const orderItemInputSchema = z.object({
   quantity: z.number().int().min(1).max(99),
 });
 
-export const createOrderSchema = z.object({
-  firstName: z.string().trim().min(1, 'First name is required').max(80),
-  lastName: z.string().trim().min(1, 'Last name is required').max(80),
-  phone: z.string().trim().min(8, 'Phone number is required').max(30),
-  email: z.string().trim().min(1, 'Email address is required').email('Enter a valid email address').max(160),
-  address: z.string().trim().min(5, 'Full delivery address is required').max(300),
-  city: z.string().trim().min(2, 'City / District is required').max(80),
-  postalCode: z.string().trim().min(2, 'Postal code is required').max(20),
-  note: z.string().trim().max(500).optional().or(z.literal('')),
-  shippingMethodId: z.enum(['inside-dhaka', 'dhaka-suburban', 'outside-dhaka']),
-  paymentMethod: z.enum(['COD', 'BKASH']).default('COD'),
-  discountCode: z.string().trim().max(64).optional().or(z.literal('')),
-  items: z.array(orderItemInputSchema).min(1, 'Your bag is empty').max(50),
-  sourceUrl: z.string().trim().max(500).optional(),
-  turnstileToken: z.string().trim().max(4096).optional(),
-  honeypot: z.string().optional().default(''),
-});
+export const createOrderSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'Full name is required').max(120).optional(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().max(80).optional().default(''),
+    phone: z.string().trim().min(8, 'Phone number is required').max(30),
+    email: z
+      .string()
+      .trim()
+      .min(1, 'Email address is required')
+      .email('Enter a valid email address')
+      .max(160),
+    address: z.string().trim().min(5, 'Full delivery address is required').max(300),
+    city: z.string().trim().max(80).optional().default(''),
+    postalCode: z.string().trim().max(20).optional().or(z.literal('')),
+    note: z.string().trim().max(500).optional().or(z.literal('')),
+    shippingMethodId: z.enum(['inside-dhaka', 'dhaka-suburban', 'outside-dhaka']),
+    paymentMethod: z.enum(['COD', 'BKASH']).default('COD'),
+    discountCode: z.string().trim().max(64).optional().or(z.literal('')),
+    items: z.array(orderItemInputSchema).min(1, 'Your bag is empty').max(50),
+    sourceUrl: z.string().trim().max(500).optional(),
+    turnstileToken: z.string().trim().max(4096).optional(),
+    honeypot: z.string().optional().default(''),
+  })
+  .refine((d) => Boolean((d.fullName && d.fullName.length >= 2) || d.firstName), {
+    message: 'Full name is required',
+    path: ['fullName'],
+  });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 

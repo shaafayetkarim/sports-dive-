@@ -45,13 +45,10 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
   const router = useRouter();
   const { cart, loading, refresh } = useCart();
 
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
-  const [city, setCity] = useState('Dhaka');
-  const [postalCode, setPostalCode] = useState('');
   const [note, setNote] = useState('');
   const [shippingMethodId, setShippingMethodId] = useState<ShippingMethodId>('inside-dhaka');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('COD');
@@ -189,23 +186,13 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
       return;
     }
 
-    if (!firstName.trim() || !lastName.trim()) {
-      setError('Please enter both your first name and last name.');
+    if (fullName.trim().length < 2) {
+      setError('Please enter your full name.');
       return;
     }
 
     if (address.trim().length < 5) {
       setError('Please enter your full delivery address.');
-      return;
-    }
-
-    if (city.trim().length < 2) {
-      setError('Please enter your city / district.');
-      return;
-    }
-
-    if (postalCode.trim().length < 2) {
-      setError('Please enter your postal code.');
       return;
     }
 
@@ -217,13 +204,10 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
     setSubmitting(true);
     try {
       const payload = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
+        fullName: fullName.trim(),
         phone: phone.trim(),
         email: email.trim(),
         address: address.trim(),
-        city: city.trim(),
-        postalCode: postalCode.trim(),
         note: note.trim(),
         shippingMethodId,
         paymentMethod,
@@ -261,13 +245,13 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
 
       // Attach Manual Advanced Matching data before navigating to /thank-you
       const normalizedPhone = normalizeBdPhone(phone) || phone;
+      const nameParts = fullName.trim().split(/\s+/).filter(Boolean);
       fbPixelSetAdvancedMatching({
         em: email,
         ph: normalizedPhone,
-        fn: firstName,
-        ln: lastName,
-        ct: city,
-        zp: postalCode,
+        fn: nameParts[0] || fullName,
+        ln: nameParts.length > 1 ? nameParts.slice(1).join(' ') : undefined,
+        ct: shippingMethodId === 'outside-dhaka' ? 'bangladesh' : 'dhaka',
         country: 'bd',
       });
 
@@ -390,37 +374,20 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
                 <div className="sd-checkout-section-head">
                   <h2>Delivery</h2>
                 </div>
-                <div className="sd-field-row">
-                  <div className="sd-field">
-                    <label htmlFor="co-first-name" className="sr-only">
-                      First name
-                    </label>
-                    <input
-                      id="co-first-name"
-                      name="firstName"
-                      type="text"
-                      autoComplete="given-name"
-                      placeholder="First name *"
-                      required
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                    />
-                  </div>
-                  <div className="sd-field">
-                    <label htmlFor="co-last-name" className="sr-only">
-                      Last name
-                    </label>
-                    <input
-                      id="co-last-name"
-                      name="lastName"
-                      type="text"
-                      autoComplete="family-name"
-                      placeholder="Last name *"
-                      required
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                    />
-                  </div>
+                <div className="sd-field">
+                  <label htmlFor="co-full-name" className="sr-only">
+                    Full name
+                  </label>
+                  <input
+                    id="co-full-name"
+                    name="fullName"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Full name *"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
                 </div>
                 <div className="sd-field">
                   <label htmlFor="co-address" className="sr-only">
@@ -431,55 +398,10 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
                     name="address"
                     type="text"
                     autoComplete="street-address"
-                    placeholder="Full address (House, Road, Area) *"
+                    placeholder="Full address (House, Road, Area, City / District, Postal code) *"
                     required
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                  />
-                </div>
-                <div className="sd-field-row">
-                  <div className="sd-field">
-                    <label htmlFor="co-city" className="sr-only">
-                      City / District
-                    </label>
-                    <input
-                      id="co-city"
-                      name="city"
-                      type="text"
-                      autoComplete="address-level2"
-                      placeholder="City / District *"
-                      required
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                    />
-                  </div>
-                  <div className="sd-field">
-                    <label htmlFor="co-postal" className="sr-only">
-                      Postal code
-                    </label>
-                    <input
-                      id="co-postal"
-                      name="postalCode"
-                      type="text"
-                      autoComplete="postal-code"
-                      placeholder="Postal code *"
-                      required
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="sd-field">
-                  <label htmlFor="co-note" className="sr-only">
-                    Order note (optional)
-                  </label>
-                  <input
-                    id="co-note"
-                    name="note"
-                    type="text"
-                    placeholder='Important note — landmark, best time to call, or gate info (e.g. "Beside Jamuna Gate, call after 5 PM")'
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
                   />
                 </div>
               </section>
@@ -545,6 +467,26 @@ export function CheckoutForm({ turnstileSiteKey }: { turnstileSiteKey?: string }
                       </div>
                     );
                   })}
+                </div>
+              </section>
+
+              <section className="sd-checkout-section">
+                <div className="sd-checkout-section-head">
+                  <h2>Order note</h2>
+                  <span>Optional</span>
+                </div>
+                <div className="sd-field">
+                  <label htmlFor="co-note" className="sr-only">
+                    Order note (optional)
+                  </label>
+                  <input
+                    id="co-note"
+                    name="note"
+                    type="text"
+                    placeholder='Important note — landmark, best time to call, or gate info (e.g. "Beside Jamuna Gate, call after 5 PM")'
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
                 </div>
               </section>
 
